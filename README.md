@@ -1,3 +1,12 @@
+# TP2 — Rota Segura
+### Sistema de Locação de Veículos
+
+**Aluno:** Miguel Correia Oliveira da Silva
+**Curso:** Desenvolvimento de Software Multiplataforma  
+**Semestre:** 2º semestre  
+**Atividade:** TP2 — Interface Gráfica e Persistência de Dados
+
+---
 # Rota Segura — Sistema de Locação de Veículos
 
 ## Sobre o projeto
