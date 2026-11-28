@@ -1,5 +1,8 @@
 import modelo.*;
 import excecoes.*;
+import telas.TelaPrincipal;
+
+import javax.swing.SwingUtilities;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -18,80 +21,14 @@ public class App {
 
     public static void main(String[] args) {
 
-        int opcao;
-
-        do {
-            System.out.println();
-            System.out.println("╔══════════════════════════════════╗");
-            System.out.println("║          ROTA SEGURA             ║");
-            System.out.println("║       Sistema de Locação         ║");
-            System.out.println("╠══════════════════════════════════╣");
-            System.out.println("║  1 - Cadastrar veículo           ║");
-            System.out.println("║  2 - Listar veículos             ║");
-            System.out.println("║  3 - Cadastrar cliente           ║");
-            System.out.println("║  4 - Listar clientes             ║");
-            System.out.println("║  5 - Nova locação                ║");
-            System.out.println("║  6 - Devolver veículo            ║");
-            System.out.println("║  7 - Relatório                   ║");
-            System.out.println("║  0 - Sair                        ║");
-            System.out.println("╚══════════════════════════════════╝");
-            System.out.print("Digite uma opção: ");
-
-            try {
-                opcao = Integer.parseInt(scanner.nextLine());
-
-                switch (opcao) {
-
-                    case 1:
-                        cadastrarVeiculo();
-                        break;
-
-                    case 2:
-                        listarVeiculos();
-                        break;
-
-                    case 3:
-                        cadastrarCliente();
-                        break;
-
-                    case 4:
-                        listarClientes();
-                        break;
-
-                    case 5:
-                        novaLocacao();
-                        break;
-
-                    case 6:
-                        devolverVeiculo();
-                        break;
-
-                    case 7:
-                        gerarRelatorio();
-                        break;
-
-                    case 0:
-                        System.out.println("Sistema encerrado.");
-                        break;
-
-                    default:
-                        System.out.println("Opção inválida.");
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Digite apenas números.");
-                opcao = -1;
-            }
-
-        } while (opcao != 0);
-
-        scanner.close();
+        SwingUtilities.invokeLater(() -> {
+            TelaPrincipal tela = new TelaPrincipal();
+            tela.setVisible(true);
+        });
     }
 
     static void cadastrarVeiculo() {
-
         System.out.println("\n--- CADASTRO DE VEÍCULO ---");
-
         System.out.print("Placa: ");
         String placa = scanner.nextLine();
 
@@ -115,27 +52,22 @@ public class App {
             case 1:
                 veiculo = new Popular(placa, modelo, ano);
                 break;
-
             case 2:
                 veiculo = new Sedan(placa, modelo, ano);
                 break;
-
             case 3:
                 veiculo = new SUV(placa, modelo, ano);
                 break;
-
             default:
                 System.out.println("Tipo inválido.");
                 return;
         }
 
         frota.add(veiculo);
-
         System.out.println("Veículo cadastrado com sucesso!");
     }
 
     static void listarVeiculos() {
-
         System.out.println("\n--- VEÍCULOS ---");
 
         if (frota.isEmpty()) {
@@ -146,15 +78,16 @@ public class App {
         for (Veiculo veiculo : frota) {
             veiculo.exibirDados();
 
-            System.out.printf("Diária: R$ %.2f%n",
-                    veiculo.calcularDiaria());
+            System.out.printf(
+                    "Diária: R$ %.2f%n",
+                    veiculo.calcularDiaria()
+            );
 
             System.out.println("----------------------");
         }
     }
 
     static void cadastrarCliente() {
-
         System.out.println("\n--- CADASTRO DE CLIENTE ---");
 
         System.out.print("Nome: ");
@@ -174,7 +107,6 @@ public class App {
     }
 
     static void listarClientes() {
-
         System.out.println("\n--- CLIENTES ---");
 
         if (clientes.isEmpty()) {
@@ -189,11 +121,12 @@ public class App {
     }
 
     static void novaLocacao() {
-
         System.out.println("\n--- NOVA LOCAÇÃO ---");
 
         if (clientes.isEmpty() || frota.isEmpty()) {
-            System.out.println("É necessário ter clientes e veículos cadastrados.");
+            System.out.println(
+                    "É necessário ter clientes e veículos cadastrados."
+            );
             return;
         }
 
@@ -231,15 +164,16 @@ public class App {
         }
 
         try {
-
             if (veiculoEncontrado == null) {
                 throw new VeiculoIndisponivelException(
-                        "Veículo não encontrado.");
+                        "Veículo não encontrado."
+                );
             }
 
             if (!veiculoEncontrado.isDisponivel()) {
                 throw new VeiculoIndisponivelException(
-                        "Veículo já está ocupado.");
+                        "Veículo já está ocupado."
+                );
             }
 
             System.out.print("Data de início (AAAA-MM-DD): ");
@@ -250,7 +184,8 @@ public class App {
 
             if (!fim.isAfter(inicio)) {
                 throw new DataInvalidaException(
-                        "A data de devolução deve ser posterior à data de início.");
+                        "A data de devolução deve ser posterior à data de início."
+                );
             }
 
             Locacao locacao = new Locacao(
@@ -261,10 +196,10 @@ public class App {
             );
 
             veiculoEncontrado.setDisponivel(false);
-
             locacoes.add(locacao);
 
             System.out.println("Locação realizada com sucesso!");
+
             locacao.exibirContrato();
 
             salvarHistorico(locacao);
@@ -276,27 +211,31 @@ public class App {
             System.out.println("ERRO: " + e.getMessage());
 
         } catch (DateTimeParseException e) {
-            System.out.println("ERRO: data inválida. Use AAAA-MM-DD.");
+            System.out.println(
+                    "ERRO: data inválida. Use AAAA-MM-DD."
+            );
         }
     }
 
     static void devolverVeiculo() {
-
         System.out.println("\n--- DEVOLUÇÃO ---");
 
         System.out.print("Digite a placa do veículo: ");
         String placa = scanner.nextLine();
 
         for (Locacao locacao : locacoes) {
-
             if (locacao.getVeiculo().getPlaca().equalsIgnoreCase(placa)
                     && !locacao.getVeiculo().isDisponivel()) {
 
                 locacao.getVeiculo().setDisponivel(true);
+                locacao.setStatus("FINALIZADA");
 
                 System.out.println("Veículo devolvido com sucesso!");
-                System.out.printf("Valor da locação: R$ %.2f%n",
-                        locacao.getValorTotal());
+
+                System.out.printf(
+                        "Valor da locação: R$ %.2f%n",
+                        locacao.getValorTotal()
+                );
 
                 return;
             }
@@ -306,7 +245,6 @@ public class App {
     }
 
     static void gerarRelatorio() {
-
         System.out.println("\n--- RELATÓRIO DE LOCAÇÕES ---");
 
         if (locacoes.isEmpty()) {
@@ -320,26 +258,25 @@ public class App {
     }
 
     static void salvarHistorico(Locacao locacao) {
-
         try {
-
-            FileWriter arquivo =
-                    new FileWriter("historico.txt", true);
+            FileWriter arquivo = new FileWriter(
+                    "historico.txt",
+                    true
+            );
 
             arquivo.write(
-                    "Cliente: " + locacao.getCliente().getNome() +
-                    " | Veículo: " + locacao.getVeiculo().getModelo() +
-                    " | Placa: " + locacao.getVeiculo().getPlaca() +
-                    " | Início: " + locacao.getDataInicio() +
-                    " | Fim: " + locacao.getDataFim() +
-                    " | Valor: R$ " + locacao.getValorTotal() +
-                    "\n"
+                    "Cliente: " + locacao.getCliente().getNome()
+                    + " | Veículo: " + locacao.getVeiculo().getModelo()
+                    + " | Placa: " + locacao.getVeiculo().getPlaca()
+                    + " | Início: " + locacao.getDataInicio()
+                    + " | Fim: " + locacao.getDataFim()
+                    + " | Valor: R$ " + locacao.getValorTotal()
+                    + "\n"
             );
 
             arquivo.close();
 
         } catch (IOException e) {
-
             System.out.println(
                     "Não foi possível salvar o histórico."
             );

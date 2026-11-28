@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/rota_segura
+db.usuario=SEU_USUARIO
+db.senha=

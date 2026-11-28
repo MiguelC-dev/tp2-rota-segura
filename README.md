@@ -1,510 +1,310 @@
-# tp1-rota-segura
-Trabalho P1 | Técnicas de Programação 
-
-# Rota Segura - Sistema de Locação de Veículos
-
-Projeto desenvolvido para a disciplina de Programação Orientada a Objetos.
-
-## Integrante
-
-Nome: Miguel Correia
-2-Semestre
-
----
+# Rota Segura — Sistema de Locação de Veículos
 
 ## Sobre o projeto
 
-O Rota Segura é um sistema simples para gerenciamento de locação de veículos. A ideia do projeto é permitir que uma empresa consiga cadastrar sua frota e seus clientes, realizar locações, controlar a disponibilidade dos veículos e consultar os registros das locações realizadas.
-
-O sistema foi desenvolvido em Java, utilizando os principais conceitos de Programação Orientada a Objetos solicitados na atividade.
-
-Entre as funcionalidades implementadas estão:
-
-* Cadastro de veículos;
-* Listagem de veículos;
-* Cadastro de clientes;
-* Listagem de clientes;
-* Criação de locações;
-* Controle da disponibilidade dos veículos;
-* Devolução de veículos;
-* Cálculo do valor da locação;
-* Geração de relatório;
-* Tratamento de situações inválidas;
-* Salvamento do histórico em arquivo de texto.
-
----
-
-## Estrutura do projeto
-
-O projeto foi separado em alguns pacotes para facilitar a organização das classes.
-
-
-src/
-├── App.java
-│
-├── modelo/
-│   ├── Veiculo.java
-│   ├── Popular.java
-│   ├── Sedan.java
-│   ├── SUV.java
-│   ├── Cliente.java
-│   └── Locacao.java
-│
-├── excecoes/
-│   ├── VeiculoIndisponivelException.java
-│   └── DataInvalidaException.java
-│
-└── interfaces/
-    └── GeradorRelatorio.java
-
-
-A classe `App` é responsável pelo menu e pela interação com o usuário.
-
-O pacote `modelo` contém as classes principais do sistema.
-
-O pacote `excecoes` contém as exceções criadas especificamente para algumas situações do sistema.
-
-O pacote `interfaces` contém a interface utilizada para padronizar a geração dos relatórios.
-
----
-
-## Funcionamento do sistema
-
-Ao iniciar o programa, é apresentado um menu com as opções disponíveis:
-
-
-1 - Cadastrar veículo
-2 - Listar veículos
-3 - Cadastrar cliente
-4 - Listar clientes
-5 - Nova locação
-6 - Devolver veículo
-7 - Relatório
-0 - Sair
-
-
-O usuário pode começar cadastrando os veículos e os clientes. Depois disso, é possível realizar uma locação informando o cliente, o veículo e as datas.
-
-Quando uma locação é criada, o veículo passa a ficar indisponível. Dessa forma, o mesmo veículo não pode ser alugado novamente enquanto estiver em uma locação ativa.
-
-Ao realizar a devolução, o veículo volta a ficar disponível.
-
----
-
-## Veículos
-
-O sistema trabalha com três tipos de veículos:
-
-* Popular
-* Sedan
-* SUV
-
-Cada tipo possui valores diferentes de diária, seguro e manutenção.
-
-| Tipo    |    Diária |   Seguro | Manutenção |
-| ------- | --------: | -------: | ---------: |
-| Popular | R$ 100,00 | R$ 30,00 |   R$ 50,00 |
-| Sedan   | R$ 150,00 | R$ 45,00 |   R$ 70,00 |
-| SUV     | R$ 200,00 | R$ 60,00 |  R$ 100,00 |
-
-Esses valores são definidos nas classes correspondentes a cada tipo de veículo.
-
----
-
-## Cálculo da locação
-
-O valor final é calculado de acordo com a quantidade de dias da locação.
-
-A fórmula utilizada é:
-
-
-Valor total = (diária + seguro + manutenção) × quantidade de dias
-
-
-Por exemplo, para um veículo Popular alugado durante 3 dias:
-
-(100 + 30 + 50) × 3
-
-180 × 3
-
-R$ 540,00
-
-
----
-
-## Conceitos de orientação a objetos utilizados
-
-### Encapsulamento
-
-Os atributos das classes são privados e o acesso a eles é feito através de métodos.
-
-Por exemplo, na classe `Veiculo`:
-
-
-private String placa;
-private String modelo;
-private int ano;
-private boolean disponivel;
-
-
-Os métodos `get` e `set` são utilizados quando é necessário acessar ou alterar essas informações.
-
-### Herança
-
-A classe `Veiculo` serve como classe base para os diferentes tipos de veículos.
-
-As classes `Popular`, `Sedan` e `SUV` utilizam herança:
-
-
-public class Popular extends Veiculo
-
-
-Isso evita repetir os atributos e comportamentos que são comuns aos veículos.
-
-### Abstração
-
-`Veiculo` é uma classe abstrata. Ela possui comportamentos que todos os veículos devem ter, mas deixa a implementação dos valores específicos para cada categoria.
-
-
-public abstract double calcularDiaria();
-
-public abstract double calcularSeguro();
-
-public abstract double calcularManutencao();
-
-
-### Polimorfismo
-
-O polimorfismo aparece principalmente no cálculo dos valores.
-
-Apesar de a lista da frota ser formada por objetos do tipo `Veiculo`:
-
-
-ArrayList<Veiculo> frota = new ArrayList<>();
-
-
-ela pode armazenar objetos `Popular`, `Sedan` e `SUV`.
-
-Quando o método `calcularDiaria()` é chamado, cada classe executa sua própria implementação.
-
-### Interface
-
-Foi criada a interface `GeradorRelatorio`, que possui o método:
-
-
-void gerarRelatorio();
-
-
-A classe `Locacao` implementa essa interface e fornece a implementação do relatório.
-
-### Generics
-
-Foram utilizadas listas genéricas para armazenar os dados do sistema:
-
-
-ArrayList<Veiculo> frota = new ArrayList<>();
-ArrayList<Cliente> clientes = new ArrayList<>();
-ArrayList<Locacao> locacoes = new ArrayList<>();
-
-
-Dessa forma, cada lista trabalha com o tipo de objeto correspondente.
-
----
-
-## Tratamento de erros
-
-Foram criadas duas exceções específicas para o sistema.
-
-### VeiculoIndisponivelException
-
-É utilizada quando o usuário tenta realizar uma locação de um veículo que já está ocupado ou quando o veículo informado não foi encontrado.
-
-### DataInvalidaException
-
-É utilizada quando a data de devolução não é posterior à data de início da locação.
-
-Também existe o tratamento de `DateTimeParseException`, utilizado quando o usuário informa uma data em um formato inválido.
-
-Exemplo:
-
-
-ERRO: data inválida. Use AAAA-MM-DD.
-
-
----
-
-## Persistência
-
-O histórico das locações é salvo no arquivo:
-
-
-historico.txt
-
-
-A gravação é feita utilizando `FileWriter`.
-
-
-FileWriter arquivo = new FileWriter("historico.txt", true);
-
-
-O arquivo é aberto no modo de acréscimo, portanto uma nova locação é adicionada ao final do histórico sem apagar os registros anteriores.
-
-O arquivo não precisa existir antes de executar o programa. Quando a primeira locação for realizada, ele será criado automaticamente.
-
----
-
-## Diagrama de classes
-
-A estrutura principal das classes pode ser representada da seguinte forma:
-
-
-                         Veiculo
-                       <<abstract>>
-                            |
-          +-----------------+-----------------+
-          |                 |                 |
-          |                 |                 |
-       Popular            Sedan              SUV
-          |                 |                 |
-          +-----------------+-----------------+
-                            |
-                            |
-                         Locacao
-                        /       \
-                       /         \
-                      /           \
-                 Cliente        Veiculo
-
-                         Locacao
-                            |
-                            |
-                    implements
-                            |
-                            v
-                  GeradorRelatorio
-                    <<interface>>
-
-
-A classe `Veiculo` é a classe abstrata principal. `Popular`, `Sedan` e `SUV` herdam dela.
-
-A classe `Locacao` mantém uma referência para o cliente e para o veículo utilizados na locação.
-
-A `Locacao` também implementa a interface `GeradorRelatorio`.
-
----
-
-## Principais classes
-
-### Veiculo
-
-É a classe abstrata que representa um veículo. Possui informações como placa, modelo, ano e disponibilidade.
-
-Também define os métodos que serão implementados pelas categorias de veículos.
-
-### Popular, Sedan e SUV
-
-São as classes responsáveis por representar os diferentes tipos de veículos.
-
-Cada uma define seus próprios valores de diária, seguro e manutenção.
-
-### Cliente
-
-Representa uma pessoa cadastrada no sistema. Possui nome, CPF e telefone.
-
-### Locacao
-
-Representa uma locação realizada. Armazena o cliente, o veículo, as datas e o valor calculado.
-
-Também é responsável pela exibição do contrato e do relatório.
-
-### GeradorRelatorio
-
-Interface responsável por definir o método utilizado para gerar um relatório.
-
-### Exceções
-
-`VeiculoIndisponivelException` e `DataInvalidaException` são utilizadas para tratar situações específicas que podem ocorrer durante uma locação.
-
----
-
-## Fluxo principal
-
-O funcionamento básico de uma locação segue esta sequência:
-
-Cadastrar veículo
-        |
-        v
-Cadastrar cliente
-        |
-        v
-Escolher veículo
-        |
-        v
-Verificar disponibilidade
-        |
-        +---- Indisponível -> informar erro
-        |
-        v
-Informar datas
-        |
-        v
-Validar datas
-        |
-        +---- Inválidas -> informar erro
-        |
-        v
-Criar locação
-        |
-        v
-Calcular valor
-        |
-        v
-Marcar veículo como indisponível
-        |
-        v
-Exibir contrato
-        |
-        v
-Salvar histórico
-        |
-        v
-Devolver veículo
-        |
-        v
-Veículo fica disponível novamente
-
-
----
-
-## Cenários de teste
-
-### Cadastro de veículo
-
-Foi realizado o cadastro de veículos das três categorias para verificar se a frota é armazenada corretamente.
-
-Exemplo:
-
-
-Placa: ABC-1234
-Modelo: Onix
-Ano: 2024
-Tipo: Popular
-
-
-Resultado esperado:
-
-
-Veículo cadastrado com sucesso!
-
-
-### Cadastro de cliente
-
-Exemplo:
-
-
-Nome: João Silva
-CPF: 12345678900
-Telefone: 14999999999
-
-
-Resultado esperado:
-
-
-Cliente cadastrado com sucesso!
-
-
-### Locação
-
-Foi realizada uma locação utilizando um cliente e um veículo cadastrados.
-
-Exemplo:
-
-
-Cliente: 12345678900
-Veículo: ABC-1234
-Início: 2026-10-08
-Devolução: 2026-10-11
-
-
-O sistema deve criar a locação, calcular o valor, mostrar o contrato e deixar o veículo indisponível.
-
-### Tentativa de alugar veículo ocupado
-
-Depois de realizar uma locação, foi feita uma nova tentativa utilizando o mesmo veículo.
-
-Resultado esperado:
-
-
-ERRO: Veículo já está ocupado.
-
-
-Esse teste verifica o tratamento da `VeiculoIndisponivelException`.
-
-### Data inválida
-
-Foi testada uma situação em que a data de devolução é anterior à data de início.
-
-Exemplo:
-
-
-Início: 2026-10-15
-Devolução: 2026-10-10
-
-
-Resultado esperado:
-
-
-ERRO: A data de devolução deve ser posterior à data de início.
-
-
-Esse teste verifica o tratamento da `DataInvalidaException`.
-
-### Devolução
-
-Depois de uma locação, foi realizada a devolução informando a placa do veículo.
-
-Resultado esperado:
-
-Veículo devolvido com sucesso!
-
-
-O veículo deve voltar para o estado disponível.
-
-### Histórico
-
-Depois de realizar uma locação, o arquivo `historico.txt` deve ser criado e conter os dados da locação realizada.
-
----
-
-## Como executar
-
-É necessário ter o Java instalado.
-
-Na raiz do projeto, execute:
-
-java src/App.java
-
-
-O menu será exibido no terminal e o sistema poderá ser utilizado.
-
----
+O Rota Segura é um sistema de gerenciamento de locação de veículos desenvolvido em Java. O projeto foi desenvolvido como continuação da primeira etapa da atividade, evoluindo de uma aplicação executada no terminal para uma aplicação com interface gráfica e persistência de dados em banco de dados relacional.
+
+O sistema permite gerenciar veículos e clientes, realizar locações, controlar devoluções e consultar relatórios com o histórico dos contratos.
+
+Nesta segunda etapa, foram utilizadas tecnologias como Java Swing, JDBC, MySQL e Maven, mantendo a organização do código em camadas para separar a interface visual, as regras de negócio e o acesso aos dados.
+
+## Funcionalidades
+
+### Veículos
+- Cadastro de veículos.
+- Consulta de veículos pela placa.
+- Listagem dos veículos cadastrados.
+- Edição das informações.
+- Exclusão de veículos.
+- Controle de disponibilidade.
+- Classificação nas categorias Popular, Sedan e SUV.
+
+### Clientes
+- Cadastro de clientes.
+- Consulta pelo CPF.
+- Listagem dos clientes cadastrados.
+- Edição dos dados.
+- Exclusão de clientes.
+- Verificação de CPF duplicado e campos obrigatórios.
+
+### Locações
+- Seleção de clientes cadastrados.
+- Seleção de veículos disponíveis.
+- Registro das datas de início e devolução prevista.
+- Cálculo do valor previsto da locação.
+- Atualização da disponibilidade do veículo.
+- Fechamento de contratos.
+- Cálculo do valor final conforme a data real de devolução.
+- Registro da data efetiva de devolução.
+
+### Relatórios
+- Consulta do histórico de locações.
+- Identificação de contratos ativos e finalizados.
+- Visualização dos dados dos clientes e veículos.
+- Exibição dos valores registrados nas locações.
+- Resumo com a quantidade de contratos e a soma dos valores registrados.
 
 ## Tecnologias utilizadas
 
-* Java
-* Programação Orientada a Objetos
-* ArrayList
-* Java Time API
-* FileWriter
-* Git e GitHub
+| Tecnologia | Utilização |
+|---|---|
+| Java 17 | Desenvolvimento do sistema |
+| Java Swing | Construção das interfaces gráficas |
+| JDBC | Comunicação entre Java e o banco de dados |
+| MySQL | Armazenamento das informações |
+| MySQL Connector/J | Driver de conexão JDBC |
+| Maven | Gerenciamento de dependências e compilação |
+| SQL | Criação das tabelas e relacionamentos |
 
----
+## Organização do projeto
+
+O projeto foi organizado em pacotes, separando as responsabilidades de cada parte da aplicação.
+
+```text
+RotaSegura/
+├── .gitignore
+├── README.md
+├── pom.xml
+├── banco/
+│   └── rota_segura.sql
+├── config/
+│   └── db.properties.example
+└── src/
+    ├── App.java
+    ├── conexao/
+    │   └── Conexao.java
+    ├── dao/
+    │   ├── ClienteDAO.java
+    │   ├── VeiculoDAO.java
+    │   └── LocacaoDAO.java
+    ├── excecoes/
+    │   ├── DataInvalidaException.java
+    │   └── VeiculoIndisponivelException.java
+    ├── interfaces/
+    │   └── GeradorRelatorio.java
+    ├── modelo/
+    │   ├── Cliente.java
+    │   ├── Locacao.java
+    │   ├── Veiculo.java
+    │   ├── Popular.java
+    │   ├── Sedan.java
+    │   └── SUV.java
+    ├── servico/
+    │   ├── ClienteService.java
+    │   ├── LocacaoService.java
+    │   └── VeiculoService.java
+    └── telas/
+        ├── TelaPrincipal.java
+        ├── TelaVeiculos.java
+        ├── TelaClientes.java
+        ├── TelaLocacoes.java
+        └── TelaRelatorios.java
+```
+
+## Arquitetura em camadas
+
+Para facilitar a manutenção e organização do sistema, o projeto utiliza uma separação de responsabilidades.
+
+**Camada de apresentação (View)**
+
+É responsável pelas interfaces gráficas, formulários, tabelas, botões e mensagens apresentadas ao usuário. Foi desenvolvida com Java Swing.
+
+**Camada de regras de negócio (Service)**
+
+Contém as validações e regras utilizadas nas operações do sistema, como verificação de dados, disponibilidade dos veículos e finalização das locações.
+
+**Camada de persistência (DAO)**
+
+Responsável pelas operações de inserção, consulta, alteração e remoção no banco de dados. Utiliza JDBC e instruções SQL.
+
+**Camada de modelo (Model)**
+
+Contém as classes que representam os principais elementos do sistema, como clientes, veículos e locações.
+
+O fluxo das operações segue esta organização:
+
+```text
+Tela (View)
+     |
+     v
+Service (Regras de negócio)
+     |
+     v
+DAO (Acesso aos dados)
+     |
+     v
+Banco de dados MySQL
+```
+
+## Banco de dados
+
+O sistema utiliza o MySQL para armazenar as informações.
+
+O banco possui três tabelas principais:
+
+| Tabela | Descrição |
+|---|---|
+| clientes | Armazena os dados dos clientes. |
+| veiculos | Armazena os veículos, suas categorias e disponibilidade. |
+| locacoes | Registra os contratos, datas, valores e situação das locações. |
+
+As tabelas possuem relacionamentos por meio de chaves estrangeiras.
+
+Um cliente pode possuir várias locações ao longo do tempo, assim como um veículo pode participar de diferentes contratos. Cada locação está vinculada a um cliente e a um veículo.
+
+As tabelas utilizam o mecanismo InnoDB, permitindo trabalhar com transações e integridade referencial.
+
+### Estrutura da tabela de locações
+
+A tabela `locacoes` possui informações como:
+
+- Identificação do cliente.
+- Identificação do veículo.
+- Data de início.
+- Data de devolução prevista.
+- Data de devolução real.
+- Valor total.
+- Situação do contrato.
+
+A situação pode ser `ATIVA` ou `FINALIZADA`.
+
+## Cálculo dos valores
+
+O cálculo da locação considera a diária do veículo, o seguro e a manutenção.
+
+A fórmula utilizada é:
+
+**Valor total = (Diária + Seguro + Manutenção) × Quantidade de dias**
+
+Cada categoria de veículo possui seus próprios valores, definidos nas respectivas classes.
+
+No momento da abertura da locação, o sistema calcula o valor previsto considerando o período informado.
+
+Quando o contrato é finalizado, o cálculo é realizado novamente utilizando a data real da devolução. Dessa forma, o valor final considera a duração efetiva da locação.
+
+## Integridade e transações
+
+O sistema possui mecanismos para manter a consistência das informações.
+
+Na abertura de uma locação, o banco verifica a disponibilidade do veículo, registra o contrato e atualiza sua situação.
+
+No fechamento, o sistema registra a data real de devolução, atualiza o valor final, altera a situação do contrato e libera o veículo.
+
+Essas operações utilizam transações com `commit()` e `rollback()`, evitando que alterações relacionadas sejam parcialmente registradas quando ocorre uma falha.
+
+Além disso, as chaves estrangeiras impedem a exclusão de clientes e veículos que possuam locações vinculadas, preservando o histórico dos contratos.
+
+## Como executar o projeto
+
+Para executar o Rota Segura em outro computador, é necessário ter:
+
+- Java JDK 17 ou superior.
+- Apache Maven instalado.
+- MySQL instalado e em execução.
+- Acesso à internet na primeira compilação, para baixar as dependências do Maven.
+
+### 1. Baixar o projeto
+
+Clone o repositório:
+
+```bash
+git clone [LINK_DO_REPOSITORIO]
+```
+
+Entre na pasta do projeto:
+
+```bash
+cd tp1-rota-segura
+```
+
+### 2. Criar o banco de dados
+
+O projeto disponibiliza o arquivo `banco/rota_segura.sql`.
+
+No MySQL Workbench, abra esse arquivo e execute seu conteúdo para criar o banco e as tabelas necessárias.
+
+O banco utilizado pelo sistema possui o nome:
+
+```sql
+rota_segura
+```
+
+### 3. Configurar a conexão
+
+Na pasta `config`, existe o arquivo:
+
+```text
+db.properties.example
+```
+
+Faça uma cópia desse arquivo com o nome:
+
+```text
+db.properties
+```
+
+No Windows PowerShell:
+
+```powershell
+Copy-Item config\db.properties.example config\db.properties
+```
+
+No Linux ou macOS:
+
+```bash
+cp config/db.properties.example config/db.properties
+```
+
+Abra o arquivo `config/db.properties` e configure os dados de acesso ao MySQL:
+
+```properties
+db.url=jdbc:mysql://localhost:3306/rota_segura
+db.usuario=SEU_USUARIO
+db.senha=SUA_SENHA
+```
+
+Substitua os valores pelos dados da instalação local do MySQL.
+
+O arquivo `db.properties` é ignorado pelo Git para evitar que as credenciais pessoais sejam publicadas no repositório.
+
+### 4. Compilar o projeto
+
+Na pasta principal do projeto, execute:
+
+```bash
+mvn clean compile
+```
+
+O Maven fará a compilação das classes Java e utilizará as dependências definidas no `pom.xml`.
+
+### 5. Executar o sistema
+
+Depois da compilação, execute:
+
+```bash
+mvn exec:java
+```
+
+A aplicação será iniciada pela classe `App.java`, abrindo a interface gráfica principal do Rota Segura.
+
+## Utilização do sistema
+
+Após iniciar a aplicação, o usuário encontrará o menu principal com as opções disponíveis.
+
+**Veículos:** permite cadastrar, consultar, editar, excluir e visualizar a disponibilidade dos veículos.
+
+**Clientes:** permite cadastrar, consultar, editar, excluir e visualizar os clientes registrados.
+
+**Locações:** permite selecionar um cliente e um veículo disponível, informar as datas e registrar o contrato. Também permite selecionar uma locação ativa para realizar a devolução e finalizar o contrato.
+
+**Relatórios:** apresenta o histórico das locações, a situação dos contratos, as datas e os valores registrados.
+
+As datas devem ser informadas no formato `AAAA-MM-DD`.
 
 ## Considerações finais
 
-O projeto foi desenvolvido com o objetivo de colocar em prática os conceitos estudados durante a disciplina de Programação Orientada a Objetos.
+A segunda etapa do Rota Segura representa a evolução da aplicação desenvolvida anteriormente. A utilização de interfaces gráficas tornou a interação com o sistema mais organizada, enquanto a integração com banco de dados permite armazenar as informações de maneira persistente.
 
-A separação das classes em diferentes pacotes ajuda na organização do código, enquanto a utilização de herança, abstração e polimorfismo permite trabalhar com diferentes tipos de veículos sem precisar criar uma lógica completamente separada para cada um.
+A separação em camadas facilita a manutenção do código e permite que as regras de negócio e as operações de banco sejam mantidas separadas da interface visual.
 
-O sistema também possui tratamento para situações que poderiam gerar problemas durante uma locação, como tentar utilizar um veículo que já está ocupado ou informar datas inválidas. Por fim, o histórico das locações é salvo em arquivo para que os registros não fiquem somente durante a execução do programa.
-
+O projeto também utiliza transações para manter a integridade das operações de locação, principalmente durante a abertura e o fechamento dos contratos.
